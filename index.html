@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KOPMA UPNYK 3-Year Journey Studio — Instagram Feed Editor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-primary: #7A1622;
+            --brand-dark: #4A0D14;
+            --brand-gold: #C7A56A;
+            --brand-cream: #F8F5EF;
+            --brand-accent: #9E2433;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #EFECE6;
+            color: #1E293B;
+        }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-editorial { font-family: 'Playfair Display', serif; }
+        .font-hand { font-family: 'Caveat', cursive; }
+
+        /* Rasio 3:4 standar Grid IG terbaru (1080 x 1440 px) */
+        .aspect-ig-34 {
+            aspect-ratio: 3 / 4;
+        }
+
+        /* Tekstur Grid Kertas Scrapbook */
+        .bg-grid-paper {
+            background-image:
+                linear-gradient(to right, rgba(122, 22, 34, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(122, 22, 34, 0.08) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .bg-grid-light {
+            background-image:
+                linear-gradient(to right, rgba(255,255,255,0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.16) 1px, transparent 1px);
+            background-size: 22px 22px;
+        }
+        .bg-dots {
+            background-image: radial-gradient(rgba(199, 165, 106, 0.32) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+        }
+
+        /* Elemen Scrapbook: Polaroid, Washi Tape, Pin Merah, Sobekan Kertas */
+        .polaroid {
+            background: #FFFFFF;
+            padding: 6px 6px 18px 6px;
+            box-shadow: 0 10px 22px -6px rgba(15, 23, 42, 0.42), 0 2px 6px rgba(15,23,42,0.15);
+            border-radius: 3px;
+            position: relative;
+        }
+        .polaroid-mini {
+            background: #FFFFFF;
+            padding: 4px 4px 12px 4px;
+            box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.35);
+            border-radius: 2px;
+            position: relative;
+        }
+        .washi-tape {
+            position: absolute;
+            height: 16px;
+            width: 58px;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(199, 165, 106, 0.78),
+                rgba(199, 165, 106, 0.78) 6px,
+                rgba(248, 245, 239, 0.85) 6px,
+                rgba(248, 245, 239, 0.85) 12px
+            );
+            opacity: 0.9;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            z-index: 25;
+            pointer-events: none;
+        }
+        .washi-maroon {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(122, 22, 34, 0.78),
+                rgba(122, 22, 34, 0.78) 5px,
+                rgba(199, 165, 106, 0.75) 5px,
+                rgba(199, 165, 106, 0.75) 10px
+            );
+        }
+        .red-pin {
+            width: 13px;
+            height: 13px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 35% 35%, #FF6B6B, #B91C1C 65%, #7F1D1D);
+            box-shadow: 0 3px 5px rgba(0,0,0,0.45);
+            position: absolute;
+            z-index: 30;
+        }
+        .sticker-badge {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+            border: 2px solid #FFFFFF;
+        }
+        .wa-bubble-in {
+            background: #FFFFFF;
+            color: #111B21;
+            border-radius: 10px 10px 10px 2px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+        .wa-bubble-out {
+            background: #DCF8C6;
+            color: #111B21;
+            border-radius: 10px 10px 2px 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        }
+        .torn-paper {
+            background: #FFFDF8;
+            box-shadow: 0 8px 20px -6px rgba(0,0,0,0.28);
+            border-top: 3px dashed rgba(199,165,106,0.5);
+        }
+
+        /* Scrollbar halus */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; }
+
+        .decor-hidden .scrap-decor {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        .toast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div id="brandBadge" class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-white shadow-sm text-base" style="background: var(--brand-primary);">
+                    KU
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-lg leading-tight text-stone-900">
+                        KOPMA UPNYK 3-Year Journey Studio
+                    </h1>
+                    <p class="text-[11px] text-stone-500">
+                        Personal Storytelling &amp; Promosi Implisit • Scrapbook Polaroid 3:4 (1080 × 1440 px)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Tabs -->
+            <div class="flex items-center flex-wrap gap-1.5">
+                <button onclick="switchTab('studio')" id="tab-studio" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white shadow-sm transition">
+                    1. Studio &amp; Editor
+                </button>
+                <button onclick="switchTab('grid')" id="tab-grid" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                    2. 9-Grid Profil IG
+                </button>
+                <button onclick="switchTab('caption')" id="tab-caption" class="tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                    3. Caption &amp; Tagar
+                </button>
+                <button onclick="openHelpModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-300 text-stone-700 hover:bg-stone-50 transition">
+                    ? Panduan
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT: TAB 1 (STUDIO & EDITOR) -->
+    <main id="view-studio" class="max-w-[1440px] mx-auto w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-5">
+
+        <!-- LEFT SIDEBAR: KONTROL & EDITOR PER-SLIDE -->
+        <aside class="lg:col-span-4 space-y-4">
+
+            <!-- Theme & Global Toggles -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Tema &amp; Identitas Global</h2>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Soft-Selling</span>
+                </div>
+                <!-- Theme Buttons -->
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="setTheme('maroon')" data-theme="maroon" class="theme-btn px-2 py-2 rounded-xl text-[11px] font-bold bg-[#7A1622] text-white shadow-sm transition">
+                        Maroon UPNYK
+                    </button>
+                    <button onclick="setTheme('amber')" data-theme="amber" class="theme-btn px-2 py-2 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                        Scrapbook Amber
+                    </button>
+                    <button onclick="setTheme('navy')" data-theme="navy" class="theme-btn px-2 py-2 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                        Ocean Navy
+                    </button>
+                </div>
+
+                <!-- Global Identity Inputs -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Nama Organisasi</label>
+                        <input id="globalName" type="text" value='KOPMA UPN "Veteran" Yogyakarta' oninput="updateGlobal()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Handle IG</label>
+                        <input id="globalHandle" type="text" value="@kopma.upnyk" oninput="updateGlobal()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Deadline Oprec</label>
+                        <input id="globalDeadline" type="text" value="15 September 2026" oninput="updateGlobal()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Link Pendaftaran</label>
+                        <input id="globalLink" type="text" value="bit.ly/OprecKOPMAUPNYK" oninput="updateGlobal()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="toggleDecor()" id="btnDecor" class="px-3 py-2 rounded-xl text-[11px] font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 transition">
+                        ✨ Dekorasi Rame: ON
+                    </button>
+                    <button onclick="toggleSafeZone()" id="btnSafeZone" class="px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-50 border border-stone-300 text-stone-600 transition">
+                        ⊞ Safe Zone 3:4: OFF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slide Selector Mini Bar -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Pilih Slide untuk Diedit</h2>
+                    <span id="activeSlideBadge" class="text-[11px] font-bold text-white px-2 py-0.5 rounded-full" style="background: var(--brand-primary);">Slide 1 / 8</span>
+                </div>
+                <div id="slideSelectorButtons" class="grid grid-cols-8 gap-1">
+                    <!-- Diisi via JS -->
+                </div>
+
+                <!-- Editor Teks Slide Aktif -->
+                <div class="space-y-2.5 pt-2 border-t border-stone-100">
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Judul Slide Aktif</label>
+                        <input id="editTitle" type="text" oninput="updateActiveSlideText()"
+                            class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Subjudul / Pita Label</label>
+                        <input id="editSubtitle" type="text" oninput="updateActiveSlideText()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622]">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-stone-500 mb-0.5">Isi Cerita / Refleksi Singkat</label>
+                        <textarea id="editBody" rows="3" oninput="updateActiveSlideText()"
+                            class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#7A1622] resize-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Editor Bubble Chat WA (muncul khusus Slide 3, 4, 6) -->
+                <div id="waEditorBox" class="hidden space-y-2 pt-2 border-t border-stone-100">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Edit Bubble Chat WhatsApp</label>
+                        <span class="text-[9px] text-stone-400">Live di slide</span>
+                    </div>
+                    <input id="editChat1" type="text" placeholder="Chat 1..." oninput="updateActiveSlideChat()"
+                        class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-emerald-200 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input id="editChat2" type="text" placeholder="Chat 2..." oninput="updateActiveSlideChat()"
+                        class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-emerald-200 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input id="editChat3" type="text" placeholder="Chat 3 (opsional)..." oninput="updateActiveSlideChat()"
+                        class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-emerald-200 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <!-- Upload Foto Asli per Slide -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-stone-500">Upload Foto Asli (Slide Aktif)</h2>
+                    <button onclick="resetActivePhotos()" class="text-[10px] font-bold text-rose-600 hover:underline">Reset Foto</button>
+                </div>
+                <p class="text-[11px] text-stone-500 leading-snug">
+                    Klik slot di bawah untuk mengganti foto placeholder pada slide ini langsung dari galeri HP/laptop kamu.
+                </p>
+                <div id="photoUploadSlots" class="grid grid-cols-2 gap-2">
+                    <!-- Diisi dinamis via JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: LIVE CANVAS STAGE + CAROUSEL STRIP -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            <!-- Stage Toolbar -->
+            <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <button onclick="prevSlide()" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold hover:bg-stone-100 transition">← Prev</button>
+                    <span id="stageLabel" class="text-xs font-bold text-stone-800 px-2">Slide 1: Cover — 3 Years! Not 3 Days...</span>
+                    <button onclick="nextSlide()" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-bold hover:bg-stone-100 transition">Next →</button>
+                </div>
+                <button onclick="downloadActiveSlidePNG()" id="btnDownload" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white shadow-sm hover:opacity-90 transition flex items-center gap-1.5" style="background: var(--brand-primary);">
+                    <span>⬇ Download Slide PNG (HD)</span>
+                </button>
+            </div>
+
+            <!-- Centered Active Canvas (High-res Export Target) -->
+            <div class="flex-1 bg-stone-200/75 rounded-3xl border border-stone-300/80 p-4 sm:p-6 flex items-center justify-center min-h-[540px] overflow-hidden">
+                <div id="activeCanvasWrapper" class="w-full max-w-[390px] sm:max-w-[420px] aspect-ig-34 rounded-2xl overflow-hidden shadow-2xl border-4 border-white relative bg-white">
+                    <!-- Active slide rendered here -->
+                </div>
+            </div>
+
+            <!-- Mini Carousel Strip (All 8 Slides Overview) -->
+            <div class="bg-white rounded-2xl border border-stone-200 p-3 shadow-sm">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-[11px] font-bold text-stone-500">Alur 8 Slide Carousel (Klik untuk memilih):</span>
+                    <span class="text-[10px] text-stone-400">Rasio 3:4 • 1080 × 1440 px</span>
+                </div>
+                <div id="miniStrip" class="flex gap-2.5 overflow-x-auto pb-1.5">
+                    <!-- Thumbnails rendered via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TAB 2: 9-GRID PROFILE PREVIEW -->
+    <section id="view-grid" class="hidden max-w-3xl mx-auto w-full px-4 py-6">
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-stone-100 flex items-center gap-4 sm:gap-6">
+                <div id="gridAvatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full text-white flex items-center justify-center font-display font-bold text-xl sm:text-2xl ring-4 ring-stone-100 shrink-0" style="background: var(--brand-primary);">
+                    KU
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="gridHandle" class="font-bold text-base sm:text-lg text-stone-900">@kopma.upnyk</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-900">Open Recruitment</span>
+                    </div>
+                    <p id="gridName" class="text-sm font-semibold text-stone-700 mt-0.5">KOPMA UPN "Veteran" Yogyakarta</p>
+                    <p class="text-xs text-stone-500 mt-1">
+                        3 tahun berproses, berkarya &amp; bertumbuh bareng. Mulai bab pertamamu sebelum <strong id="gridDeadline" class="text-stone-800">15 September 2026</strong> 👇
+                    </p>
+                    <p id="gridLink" class="text-xs font-semibold text-blue-600 mt-0.5">bit.ly/OprecKOPMAUPNYK</p>
+                </div>
+            </div>
+            <div id="igGridContainer" class="grid grid-cols-3 gap-1 sm:gap-1.5 bg-stone-100 p-1 sm:p-1.5">
+                <!-- 9 grid cards via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: CAPTION & HASHTAG -->
+    <section id="view-caption" class="hidden max-w-5xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="font-bold text-stone-900">Caption Storytelling (Soft-Selling)</h3>
+                    <p class="text-xs text-stone-500">Bisa langsung kamu edit &amp; salin untuk Instagram.</p>
+                </div>
+                <button onclick="copyCaption()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-sm hover:opacity-90 transition" style="background: var(--brand-primary);">
+                    Salin Caption
+                </button>
+            </div>
+            <textarea id="captionOutput" rows="16"
+                class="w-full flex-1 p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#7A1622] resize-none"></textarea>
+        </div>
+
+        <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-stone-900">Rekomendasi Tagar</h3>
+                    <button onclick="copyHashtags()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition">
+                        Salin Tagar
+                    </button>
+                </div>
+                <p id="hashtagOutput" class="text-sm font-semibold leading-relaxed bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 text-[#7A1622]">
+                    #KOPMAUPNYK #KOPMAJourney #3YearsNot3Days #OpenRecruitmentKOPMA #KoperasiMahasiswa #UPNVYK #MahasiswaJogja #OrganisasiKampus #BelajarBisnis
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-2.5 text-sm text-stone-600">
+                <h3 class="font-bold text-stone-900">Tips Posting agar Makin Ramai &amp; Relatable</h3>
+                <p>• Gunakan lagu latar bernuansa nostalgia atau hangat di Instagram (mis. akustik/indie santai).</p>
+                <p>• Pasang <strong>Slide 1</strong> yang berfokus pada wajah &amp; teks besar <em>"3 Years! Not 3 Days..."</em> di tengah <em>safe zone</em> 3:4.</p>
+                <p>• Gunakan fitur <strong>Collab Post</strong> antara akun pribadi pengurus/demisioner dengan akun resmi <strong>@kopma.upnyk</strong> supaya promosi terasa lebih organik &amp; implisit!</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL PANDUAN EXPORT -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-stone-900">Panduan Edit &amp; Download HD</h3>
+                <button onclick="closeHelpModal()" class="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold">×</button>
+            </div>
+            <ol class="list-decimal list-inside text-xs text-stone-600 space-y-2 leading-relaxed">
+                <li>Pilih <strong>Slide 1–8</strong> di sidebar kiri atau strip bawah.</li>
+                <li>Ubah <strong>Judul, Subjudul, Isi Cerita, dan Bubble Chat WA</strong> sesuai pengalaman aslimu di KOPMA.</li>
+                <li>Gunakan kotak <strong>Upload Foto Asli</strong> untuk mengganti slot polaroid langsung dengan foto dokumentasimu (otomatis tersimpan sementara di browser).</li>
+                <li>Klik <strong>Download Slide PNG (HD)</strong> di atas kanvas untuk menyimpan slide aktif ke galeri dengan skala resolusi tinggi (siap upload ke IG).</li>
+                <li>Aktifkan <strong>Safe Zone 3:4</strong> sebelum mengunduh untuk memastikan teks &amp; wajah tidak terpotong di profil grid Instagram.</li>
+            </ol>
+            <button onclick="closeHelpModal()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white" style="background: var(--brand-primary);">
+                Siap, Mengerti!
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 translate-y-3 pointer-events-none">
+        Berhasil!
+    </div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI TEMA WARNA
+        // ============================================================
+        const THEMES = {
+            maroon: {
+                name: 'Maroon UPNYK',
+                primary: '#7A1622',
+                dark: '#4A0D14',
+                accent: '#9E2433',
+                gold: '#C7A56A',
+                cream: '#F8F5EF',
+                gradient: 'linear-gradient(155deg, #4A0D14 0%, #7A1622 52%, #9E2433 100%)',
+                softBg: 'linear-gradient(145deg, #F8F5EF 0%, #F2E3DF 55%, #EAD0CA 100%)',
+                badgeBg: '#7A1622',
+                pillText: '#4A0D14'
+            },
+            amber: {
+                name: 'Scrapbook Amber',
+                primary: '#B45309',
+                dark: '#78350F',
+                accent: '#D97706',
+                gold: '#FCD34D',
+                cream: '#FFFBEB',
+                gradient: 'linear-gradient(155deg, #78350F 0%, #B45309 55%, #EA580C 100%)',
+                softBg: 'linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 55%, #FDE68A 100%)',
+                badgeBg: '#B45309',
+                pillText: '#78350F'
+            },
+            navy: {
+                name: 'Ocean Navy',
+                primary: '#0C4A6E',
+                dark: '#082F49',
+                accent: '#0284C7',
+                gold: '#F59E0B',
+                cream: '#F0F9FF',
+                gradient: 'linear-gradient(155deg, #082F49 0%, #0C4A6E 55%, #0F766E 100%)',
+                softBg: 'linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 55%, #BAE6FD 100%)',
+                badgeBg: '#0C4A6E',
+                pillText: '#082F49'
+            }
+        };
+
+        let currentTheme = 'maroon';
+        let activeSlideIndex = 0;
+        let showDecor = true;
+        let showSafeZone = false;
+
+        // Data editable per slide (termasuk foto & bubble chat WA)
+        const slideData = [
+            {
+                id: 1,
+                label: 'Cover',
+                title: '3 Years!',
+                subtitle: 'Berlayar Bersama KOPMA UPNYK',
+                body: 'Not 3 Days...',
+                photoLabels: ['Foto Utama (PDH)', 'Polaroid Atas Kiri', 'Polaroid Atas Kanan', 'Polaroid Bawah'],
+                photos: [null, null, null, null]
+            },
+            {
+                id: 2,
+                label: 'Tahun 1',
+                title: 'The First Year',
+                subtitle: 'DIKSARKOP & Awal Kenalan',
+                body: 'Niat awalnya cuma ikut-ikutan biar nggak kupu-kupu. Ternyata dari satu ruang kelas DIKSARKOP, malah ketemu rumah kedua.',
+                photoLabels: ['DIKSARKOP', 'Rapat Awal', 'Unit Usaha', 'Foto Bareng'],
+                photos: [null, null, null, null]
+            },
+            {
+                id: 3,
+                label: 'Tahun 2 & 3',
+                title: 'Year 2 & Year 3',
+                subtitle: 'Dari Staf Jadi Nahkoda',
+                body: 'Jujur awalnya takut nggak bisa bagi waktu kuliah. Tapi ternyata bertumbuh di sini bukan soal langsung bisa, melainkan berani mencoba bareng orang-orang yang tepat.',
+                chats: [
+                    'Bu Ketum, tanda tangan LPJ yaa 🥺',
+                    'Gas, rapat lagi nih? Kopmart tutup jam berapa?',
+                    'Tenang, nanti kita bahas bareng sambil jajan!'
+                ],
+                photoLabels: ['Foto Kamu (PDH)', 'Foto Rapat/Tim'],
+                photos: [null, null]
+            },
+            {
+                id: 4,
+                label: 'Little Things',
+                title: "The Little Things We'll Miss",
+                subtitle: 'Boleh Ngeluh Kok...',
+                body: 'Punya teman yang bisa diajak mikir, diskusi, bahkan panik bareng itu berharga banget. Sambat itu perlu rek, asal habis itu jalan lagi bareng!',
+                chats: [
+                    'Titip seblak sebelum rapat yaa 😭',
+                    'WKWK semangat panitia! Sisa H-2!',
+                    'Makasih ya semua udah saling backup ❤️'
+                ],
+                photoLabels: ['Titip Jajan', 'Candid Rapat', 'Foto Aib Tim'],
+                photos: [null, null, null]
+            },
+            {
+                id: 5,
+                label: 'Pencapaian',
+                title: 'Chasing the STARS',
+                subtitle: 'Program & Pencapaian Nyata',
+                body: 'Dulu cuma rencana di kertas, ternyata satu per satu bisa kita wujudkan bersama. Proud of us & everything we built!',
+                photoLabels: ['Kopmart BB', 'Evaluasi Web', 'Dies Natalis', 'Studi Banding'],
+                photos: [null, null, null, null]
+            },
+            {
+                id: 6,
+                label: 'Bonding',
+                title: 'The Secret of Bonding',
+                subtitle: 'Behind The Scenes',
+                body: 'Capeknya rapat malam selalu hilang tiap ketawa bareng kalian di grup dan di sekretariat.',
+                chats: [
+                    'Woy kirim foto di driveee 😂',
+                    'Grup ini nggak pernah sepi jam 11 malam!',
+                    'Love banget sama tim ini, selalu rame 🤍'
+                ],
+                photoLabels: ['Makan Bareng', 'Nongkrong Sekre', 'Awarding', 'Full Team'],
+                photos: [null, null, null, null]
+            },
+            {
+                id: 7,
+                label: 'Estafet',
+                title: 'Forever Grateful, Guys.',
+                subtitle: 'This Is Your Chapter Now',
+                body: '3 tahun ini mengajarkanku lebih dari sekadar menjalankan organisasi. Now it’s time to hand over the helm. Pelabuhan berikutnya menunggu kamu!',
+                photoLabels: ['Foto Estafet / Bendera'],
+                photos: [null]
+            },
+            {
+                id: 8,
+                label: 'Closing',
+                title: 'Once My Team, Always My Home.',
+                subtitle: 'Until We Meet At Another Harbor!',
+                body: 'Siap mulai ceritamu sendiri? Tautan perjalanan periode ini kutitipkan di caption ya 🤍',
+                photoLabels: ['Full Team A', 'Full Team B'],
+                photos: [null, null]
+            }
+        ];
+
+        function getGlobal() {
+            return {
+                name: document.getElementById('globalName').value.trim() || 'KOPMA UPN "Veteran" Yogyakarta',
+                handle: document.getElementById('globalHandle').value.trim() || '@kopma.upnyk',
+                deadline: document.getElementById('globalDeadline').value.trim() || '15 September 2026',
+                link: document.getElementById('globalLink').value.trim() || 'bit.ly/OprecKOPMAUPNYK'
+            };
+        }
+
+        function setTheme(key) {
+            currentTheme = key;
+            const t = THEMES[key];
+            document.documentElement.style.setProperty('--brand-primary', t.primary);
+            document.documentElement.style.setProperty('--brand-dark', t.dark);
+            document.documentElement.style.setProperty('--brand-gold', t.gold);
+            document.documentElement.style.setProperty('--brand-cream', t.cream);
+            document.documentElement.style.setProperty('--brand-accent', t.accent);
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                if (btn.dataset.theme === key) {
+                    btn.className = 'theme-btn px-2 py-2 rounded-xl text-[11px] font-bold text-white shadow-sm transition';
+                    btn.style.background = t.primary;
+                } else {
+                    btn.className = 'theme-btn px-2 py-2 rounded-xl text-[11px] font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+                    btn.style.background = '';
+                }
+            });
+
+            renderAll();
+        }
+
+        function toggleDecor() {
+            showDecor = !showDecor;
+            const btn = document.getElementById('btnDecor');
+            btn.textContent = `✨ Dekorasi Rame: ${showDecor ? 'ON' : 'OFF'}`;
+            btn.className = showDecor
+                ? 'px-3 py-2 rounded-xl text-[11px] font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 transition'
+                : 'px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-50 border border-stone-300 text-stone-500 transition';
+            renderStage();
+            renderMiniStrip();
+        }
+
+        function toggleSafeZone() {
+            showSafeZone = !showSafeZone;
+            const btn = document.getElementById('btnSafeZone');
+            btn.textContent = `⊞ Safe Zone 3:4: ${showSafeZone ? 'ON' : 'OFF'}`;
+            btn.className = showSafeZone
+                ? 'px-3 py-2 rounded-xl text-[11px] font-bold bg-rose-50 border border-rose-300 text-rose-700 transition'
+                : 'px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-50 border border-stone-300 text-stone-600 transition';
+            renderStage();
+        }
+
+        function switchTab(tab) {
+            ['studio', 'grid', 'caption'].forEach(id => {
+                document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+                const btn = document.getElementById(`tab-${id}`);
+                if (id === tab) {
+                    btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+                }
+            });
+        }
+
+        function selectSlide(idx) {
+            activeSlideIndex = idx;
+            syncEditorInputs();
+            renderAll();
+        }
+        function prevSlide() { selectSlide((activeSlideIndex - 1 + slideData.length) % slideData.length); }
+        function nextSlide() { selectSlide((activeSlideIndex + 1) % slideData.length); }
+
+        function syncEditorInputs() {
+            const s = slideData[activeSlideIndex];
+            document.getElementById('activeSlideBadge').textContent = `Slide ${s.id} / 8`;
+            document.getElementById('stageLabel').textContent = `Slide ${s.id}: ${s.label} — ${s.title}`;
+            document.getElementById('editTitle').value = s.title;
+            document.getElementById('editSubtitle').value = s.subtitle;
+            document.getElementById('editBody').value = s.body;
+
+            const waBox = document.getElementById('waEditorBox');
+            if (s.chats) {
+                waBox.classList.remove('hidden');
+                document.getElementById('editChat1').value = s.chats[0] || '';
+                document.getElementById('editChat2').value = s.chats[1] || '';
+                document.getElementById('editChat3').value = s.chats[2] || '';
+            } else {
+                waBox.classList.add('hidden');
+            }
+
+            // Render slot upload foto
+            const slotsEl = document.getElementById('photoUploadSlots');
+            slotsEl.innerHTML = s.photoLabels.map((lbl, i) => `
+                <label class="cursor-pointer flex flex-col items-center justify-center p-2 rounded-xl border border-dashed ${s.photos[i] ? 'border-emerald-400 bg-emerald-50/50' : 'border-stone-300 bg-stone-50 hover:bg-stone-100'} transition text-center">
+                    <span class="text-[10px] font-bold ${s.photos[i] ? 'text-emerald-700' : 'text-stone-700'} truncate w-full">${s.photos[i] ? '✓ ' : '📷 '}${lbl}</span>
+                    <span class="text-[9px] text-stone-400">${s.photos[i] ? 'Klik untuk ganti' : 'Upload foto'}</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event, ${i})">
+                </label>
+            `).join('');
+        }
+
+        function handlePhotoUpload(event, slotIdx) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                slideData[activeSlideIndex].photos[slotIdx] = e.target.result;
+                syncEditorInputs();
+                renderStage();
+                renderMiniStrip();
+                showToast('Foto berhasil dipasang!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetActivePhotos() {
+            const s = slideData[activeSlideIndex];
+            s.photos = s.photos.map(() => null);
+            syncEditorInputs();
+            renderStage();
+            renderMiniStrip();
+            showToast('Slot foto direset ke placeholder.');
+        }
+
+        function updateActiveSlideText() {
+            const s = slideData[activeSlideIndex];
+            s.title = document.getElementById('editTitle').value;
+            s.subtitle = document.getElementById('editSubtitle').value;
+            s.body = document.getElementById('editBody').value;
+            document.getElementById('stageLabel').textContent = `Slide ${s.id}: ${s.label} — ${s.title}`;
+            renderStage();
+            renderMiniStrip();
+        }
+
+        function updateActiveSlideChat() {
+            const s = slideData[activeSlideIndex];
+            if (!s.chats) return;
+            s.chats[0] = document.getElementById('editChat1').value;
+            s.chats[1] = document.getElementById('editChat2').value;
+            s.chats[2] = document.getElementById('editChat3').value;
+            renderStage();
+        }
+
+        function updateGlobal() {
+            renderStage();
+            renderMiniStrip();
+            renderGrid();
+            renderCaption();
+        }
+
+        // Helper render slot foto (asli atau placeholder estetik)
+        function photoHTML(src, label, extraClass = '') {
+            if (src) {
+                return `<img src="${src}" alt="${label}" class="w-full h-full object-cover ${extraClass}">`;
+            }
+            return `
+                <div class="w-full h-full bg-gradient-to-br from-stone-200 via-stone-300 to-stone-200 flex flex-col items-center justify-center text-stone-600 p-1 text-center ${extraClass}">
+                    <span class="text-sm opacity-75">📷</span>
+                    <span class="text-[8px] font-bold leading-tight mt-0.5">${label}</span>
+                </div>
+            `;
+        }
+
+        // Render HTML lengkap satu slide (isMini untuk thumbnail strip)
+        function buildSlideHTML(index, isMini = false) {
+            const s = slideData[index];
+            const g = getGlobal();
+            const t = THEMES[currentTheme];
+            const decorClass = showDecor ? '' : 'decor-hidden';
+            const safeHTML = (showSafeZone && !isMini)
+                ? `<div class="pointer-events-none absolute inset-[6%] border-2 border-dashed border-rose-500 rounded-lg z-50 flex items-start justify-end p-1">
+                        <span class="text-[8px] font-extrabold bg-rose-600 text-white px-1.5 py-0.5 rounded shadow">SAFE ZONE 3:4</span>
+                   </div>`
+                : '';
+
+            const counterPill = `<span class="text-[9px] font-bold bg-black/50 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">${s.id} / 8</span>`;
+
+            switch (index) {
+                // SLIDE 1: COVER RAME SCRAPBOOK
+                case 0:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-4 text-white bg-grid-light" style="background: ${t.gradient};">
+                        ${safeHTML}
+                        <!-- Dekorasi Polaroid Sekeliling -->
+                        <div class="scrap-decor absolute -top-2 -left-4 w-28 -rotate-12 polaroid-mini opacity-90">
+                            <div class="h-16 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div>
+                        </div>
+                        <div class="scrap-decor absolute -top-1 -right-4 w-28 rotate-12 polaroid-mini opacity-90">
+                            <div class="h-16 overflow-hidden">${photoHTML(s.photos[2], s.photoLabels[2])}</div>
+                        </div>
+                        <div class="scrap-decor absolute bottom-7 -right-5 w-28 rotate-6 polaroid-mini opacity-85">
+                            <div class="h-16 overflow-hidden">${photoHTML(s.photos[3], s.photoLabels[3])}</div>
+                        </div>
+
+                        <!-- Washi Tape & Sparkles -->
+                        <div class="scrap-decor washi-tape top-2 left-12 -rotate-12"></div>
+                        <div class="scrap-decor red-pin top-3 right-12"></div>
+                        <div class="scrap-decor absolute top-24 left-4 text-lg" style="color:${t.gold}">✦</div>
+                        <div class="scrap-decor absolute bottom-20 left-5 text-xl" style="color:${t.gold}">✨</div>
+                        <div class="scrap-decor absolute top-28 right-5 text-sm text-white/80">⭐</div>
+
+                        <!-- Top Bar -->
+                        <div class="relative z-20 flex items-center justify-between">
+                            <span class="text-[9px] font-bold bg-black/40 px-2.5 py-0.5 rounded-full backdrop-blur-sm">${g.handle}</span>
+                            ${counterPill}
+                        </div>
+
+                        <!-- Headline -->
+                        <div class="relative z-20 text-center mt-1">
+                            <span class="scrap-decor inline-block text-[9px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white text-stone-900 shadow mb-1 -rotate-2">
+                                Personal Recap
+                            </span>
+                            <h2 class="font-editorial italic font-extrabold text-[44px] leading-none drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]" style="color:${t.gold}">
+                                ${s.title}
+                            </h2>
+                            <p class="font-hand text-2xl text-white drop-shadow leading-tight">${s.body}</p>
+                        </div>
+
+                        <!-- Foto Utama Tengah -->
+                        <div class="relative z-20 mx-auto w-40 h-44 polaroid -rotate-1 mt-1">
+                            <div class="scrap-decor washi-tape -top-2.5 left-1/2 -translate-x-1/2 rotate-2"></div>
+                            <div class="w-full h-full overflow-hidden rounded-[2px]">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                            <span class="font-hand text-sm text-stone-700 absolute bottom-0.5 left-1/2 -translate-x-1/2 whitespace-nowrap">our journey 🤍</span>
+                        </div>
+
+                        <!-- Pita Emas Bawah -->
+                        <div class="relative z-20 text-center pt-1">
+                            <div class="inline-block px-4 py-1.5 rounded-full font-display font-bold text-[11px] uppercase tracking-wider shadow-lg border border-white/60" style="background:${t.gold}; color:${t.dark};">
+                                ⛵ ${s.subtitle} ⛵
+                            </div>
+                        </div>
+                    </div>`;
+
+                // SLIDE 2: TAHUN 1 (AWAK KAPAL + BENANG MERAH)
+                case 1:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-3.5 text-stone-900 bg-grid-paper" style="background-color:${t.cream};">
+                        ${safeHTML}
+                        <!-- SVG Benang Merah -->
+                        <svg class="scrap-decor absolute inset-0 w-full h-full pointer-events-none z-10 opacity-75" viewBox="0 0 360 480" fill="none">
+                            <path d="M70 110 L210 135 L295 100 L105 320 L255 340 L210 135" stroke="#B91C1C" stroke-width="2" stroke-dasharray="4 2"/>
+                        </svg>
+
+                        <div class="relative z-20 flex items-center justify-between">
+                            <span class="sticker-badge -rotate-2 px-2.5 py-0.5 rounded-md text-[9px] font-extrabold text-white" style="background:${t.primary};">
+                                📌 ${s.subtitle}
+                            </span>
+                            ${counterPill}
+                        </div>
+
+                        <!-- Grid Polaroid Atas -->
+                        <div class="relative z-20 grid grid-cols-2 gap-3 my-1">
+                            <div class="polaroid-mini -rotate-3">
+                                <div class="scrap-decor red-pin -top-1.5 left-1/2 -translate-x-1/2"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                            </div>
+                            <div class="polaroid-mini rotate-3 mt-2">
+                                <div class="scrap-decor washi-tape washi-maroon -top-2 right-2 rotate-6"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div>
+                            </div>
+                        </div>
+
+                        <!-- Center Title -->
+                        <div class="relative z-20 text-center my-0.5">
+                            <h3 class="font-editorial italic font-extrabold text-2xl leading-tight" style="color:${t.primary};">${s.title}</h3>
+                            <span class="inline-block text-[9px] font-bold px-2.5 py-0.5 rounded-full text-white shadow" style="background:${t.dark};">Chapter 01 • Awak Kapal</span>
+                        </div>
+
+                        <!-- Grid Polaroid Bawah -->
+                        <div class="relative z-20 grid grid-cols-2 gap-3">
+                            <div class="polaroid-mini rotate-2">
+                                <div class="scrap-decor red-pin -top-1.5 left-4"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[2], s.photoLabels[2])}</div>
+                            </div>
+                            <div class="polaroid-mini -rotate-2">
+                                <div class="scrap-decor washi-tape -top-2 left-6 -rotate-3"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[3], s.photoLabels[3])}</div>
+                            </div>
+                        </div>
+
+                        <!-- Torn Paper Note -->
+                        <div class="relative z-20 torn-paper px-3 py-1.5 rounded text-[9px] text-center font-medium text-stone-700 leading-snug -rotate-1">
+                            "${s.body}"
+                        </div>
+                    </div>`;
+
+                // SLIDE 3: TAHUN 2 & 3 (REFLEKSI + BUBBLE WA)
+                case 2:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-3.5 text-white bg-dots" style="background:${t.gradient};">
+                        ${safeHTML}
+                        <div class="scrap-decor absolute top-14 right-3 text-lg" style="color:${t.gold};">✨</div>
+                        <div class="relative z-20 flex items-start justify-between">
+                            <div>
+                                <h3 class="font-editorial italic font-extrabold text-2xl leading-none drop-shadow" style="color:${t.gold};">${s.title}</h3>
+                                <span class="inline-block mt-1 text-[9px] font-bold bg-black/40 px-2 py-0.5 rounded-full">🧭 ${s.subtitle}</span>
+                            </div>
+                            ${counterPill}
+                        </div>
+
+                        <!-- Kartu Jurnal -->
+                        <div class="relative z-20 torn-paper rounded-xl p-3 text-stone-800 -rotate-1 mt-1">
+                            <div class="scrap-decor washi-tape -top-2.5 left-5 -rotate-6"></div>
+                            <span class="inline-block text-[8px] font-extrabold uppercase px-2 py-0.5 rounded text-white mb-1" style="background:${t.primary};">Jujur, awalnya takut...</span>
+                            <p class="text-[9.5px] leading-relaxed font-medium text-stone-700">${s.body}</p>
+                        </div>
+
+                        <!-- Area Chat WA + Polaroid -->
+                        <div class="relative z-20 grid grid-cols-12 gap-2 items-end flex-1 mt-1">
+                            <div class="scrap-decor col-span-7 space-y-1.5 pb-1">
+                                <div class="wa-bubble-in px-2.5 py-1.5 text-[8.5px] font-medium -rotate-1">
+                                    <span class="block text-[7px] font-bold text-rose-700">Sekretaris</span>
+                                    ${s.chats[0] || ''}
+                                </div>
+                                <div class="wa-bubble-out px-2.5 py-1.5 text-[8.5px] font-medium ml-3 rotate-1">
+                                    ${s.chats[1] || ''}
+                                </div>
+                                <div class="wa-bubble-in px-2.5 py-1.5 text-[8.5px] font-medium">
+                                    ${s.chats[2] || ''}
+                                </div>
+                            </div>
+                            <div class="col-span-5 flex flex-col gap-2">
+                                <div class="polaroid-mini rotate-3">
+                                    <div class="scrap-decor red-pin -top-1.5 left-1/2 -translate-x-1/2"></div>
+                                    <div class="h-20 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                                </div>
+                                <div class="polaroid-mini -rotate-3">
+                                    <div class="h-16 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                // SLIDE 4: THE LITTLE THINGS WE'LL MISS
+                case 3:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-3.5 text-stone-900 bg-grid-paper" style="background:${t.softBg};">
+                        ${safeHTML}
+                        <div class="scrap-decor absolute top-11 right-4 text-xl rotate-12">💖</div>
+                        <div class="scrap-decor absolute bottom-24 left-3 text-lg -rotate-12">😂</div>
+
+                        <div class="relative z-20 flex items-center justify-between">
+                            <h3 class="font-editorial italic font-extrabold text-xl leading-tight" style="color:${t.primary};">${s.title}</h3>
+                            ${counterPill}
+                        </div>
+
+                        <div class="relative z-20 flex justify-between items-center gap-2">
+                            <div class="polaroid-mini w-[48%] -rotate-3">
+                                <div class="scrap-decor washi-tape -top-2 left-4 rotate-2"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                                <span class="font-hand text-xs text-stone-700 absolute bottom-0 left-2">titip jajan dulu</span>
+                            </div>
+                            <div class="polaroid-mini w-[48%] rotate-3 mt-3">
+                                <div class="scrap-decor red-pin -top-1.5 right-4"></div>
+                                <div class="h-24 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div>
+                                <span class="font-hand text-xs text-stone-700 absolute bottom-0 left-2">panik bareng 😂</span>
+                            </div>
+                        </div>
+
+                        <!-- Bubble Chat WA Rame -->
+                        <div class="scrap-decor relative z-20 space-y-1.5 my-1">
+                            <div class="wa-bubble-in px-3 py-1.5 text-[9px] w-fit max-w-[88%] -rotate-1">${s.chats[0] || ''}</div>
+                            <div class="wa-bubble-out px-3 py-1.5 text-[9px] w-fit max-w-[88%] ml-auto rotate-1">${s.chats[1] || ''}</div>
+                            <div class="wa-bubble-in px-3 py-1.5 text-[9px] w-fit max-w-[88%]">${s.chats[2] || ''}</div>
+                        </div>
+
+                        <!-- Note Bawah -->
+                        <div class="relative z-20 bg-white/95 border-l-4 rounded-r-xl p-2.5 shadow-md" style="border-color:${t.primary};">
+                            <span class="font-hand text-base font-bold leading-none" style="color:${t.primary};">${s.subtitle}</span>
+                            <p class="text-[9px] text-stone-700 leading-snug mt-0.5">${s.body}</p>
+                        </div>
+                    </div>`;
+
+                // SLIDE 5: PROGRAM & PENCAPAIAN NYATA
+                case 4:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-3.5 text-stone-900 bg-dots" style="background-color:${t.cream};">
+                        ${safeHTML}
+                        <div class="relative z-20 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-editorial italic font-extrabold text-2xl leading-none" style="color:${t.primary};">${s.title}</h3>
+                                <span class="text-[9px] font-bold uppercase tracking-wider" style="color:${t.gold};">★ ${s.subtitle}</span>
+                            </div>
+                            ${counterPill}
+                        </div>
+
+                        <div class="relative z-20 bg-white rounded-xl p-2.5 border border-stone-200 shadow-sm text-[9px] text-stone-700 leading-snug">
+                            ${s.body}
+                        </div>
+
+                        <!-- 4 Polaroid Berlabel -->
+                        <div class="relative z-20 grid grid-cols-2 gap-2.5 my-1">
+                            ${s.photoLabels.map((lbl, i) => `
+                                <div class="polaroid-mini ${i % 2 === 0 ? '-rotate-2' : 'rotate-2'}">
+                                    <div class="scrap-decor washi-tape ${i % 2 === 0 ? '' : 'washi-maroon'} -top-2 left-1/2 -translate-x-1/2 ${i % 2 === 0 ? 'rotate-3' : '-rotate-3'}"></div>
+                                    <div class="h-24 overflow-hidden">${photoHTML(s.photos[i], lbl)}</div>
+                                    <span class="font-display font-bold text-[8.5px] text-stone-800 block text-center mt-1">${lbl}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="relative z-20 text-center">
+                            <span class="inline-block px-3 py-1 rounded-full text-[9px] font-extrabold text-white shadow" style="background:${t.primary};">
+                                ✨ Proud of us &amp; everything we've built!
+                            </span>
+                        </div>
+                    </div>`;
+
+                // SLIDE 6: THE SECRET OF BONDING
+                case 5:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-3.5 text-stone-900 bg-grid-paper" style="background:${t.softBg};">
+                        ${safeHTML}
+                        <div class="relative z-20 flex items-center justify-between">
+                            <span class="sticker-badge rotate-2 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold bg-white" style="color:${t.primary};">
+                                🎞 ${s.subtitle}
+                            </span>
+                            ${counterPill}
+                        </div>
+
+                        <div class="relative z-20 grid grid-cols-2 gap-2">
+                            <div class="polaroid-mini -rotate-3"><div class="h-20 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div></div>
+                            <div class="polaroid-mini rotate-2"><div class="h-20 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div></div>
+                        </div>
+
+                        <div class="relative z-20 text-center">
+                            <h3 class="font-editorial italic font-extrabold text-2xl leading-tight" style="color:${t.primary};">${s.title}</h3>
+                            <p class="font-hand text-lg text-stone-700 leading-none">${s.body}</p>
+                        </div>
+
+                        <div class="relative z-20 grid grid-cols-2 gap-2">
+                            <div class="polaroid-mini rotate-3"><div class="h-20 overflow-hidden">${photoHTML(s.photos[2], s.photoLabels[2])}</div></div>
+                            <div class="polaroid-mini -rotate-2"><div class="h-20 overflow-hidden">${photoHTML(s.photos[3], s.photoLabels[3])}</div></div>
+                        </div>
+
+                        <div class="scrap-decor relative z-20 flex flex-col gap-1">
+                            <div class="wa-bubble-in px-2.5 py-1 text-[8.5px] w-fit">${s.chats[0] || ''}</div>
+                            <div class="wa-bubble-out px-2.5 py-1 text-[8.5px] w-fit ml-auto">${s.chats[1] || ''}</div>
+                        </div>
+                    </div>`;
+
+                // SLIDE 7: ESTAFET CERITA (IMPLISIT)
+                case 6:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-4 text-white bg-dots" style="background:${t.gradient};">
+                        ${safeHTML}
+                        <div class="scrap-decor absolute top-14 left-5 text-xl" style="color:${t.gold};">✨</div>
+                        <div class="scrap-decor absolute bottom-32 right-5 text-lg" style="color:${t.gold};">🤍</div>
+
+                        <div class="relative z-20 flex items-center justify-between">
+                            <span class="text-[9px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">Final Chapter • Estafet</span>
+                            ${counterPill}
+                        </div>
+
+                        <div class="relative z-20 text-center">
+                            <h3 class="font-editorial italic font-extrabold text-3xl leading-tight drop-shadow" style="color:${t.gold};">${s.title}</h3>
+                            <span class="inline-block mt-1 px-3 py-0.5 rounded-full text-[9px] font-extrabold bg-white text-stone-900 shadow">${s.subtitle}</span>
+                        </div>
+
+                        <div class="relative z-20 torn-paper rounded-xl p-3.5 text-stone-800 text-[10px] leading-relaxed font-medium -rotate-1">
+                            <div class="scrap-decor washi-tape -top-2.5 left-1/2 -translate-x-1/2 rotate-2"></div>
+                            "${s.body}"
+                        </div>
+
+                        <div class="relative z-20 polaroid rotate-1 mx-auto w-full max-w-[260px]">
+                            <div class="scrap-decor red-pin -top-1.5 left-1/2 -translate-x-1/2"></div>
+                            <div class="h-32 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                            <span class="font-hand text-sm text-stone-700 block text-center mt-0.5">see you at the next port ⛵</span>
+                        </div>
+                    </div>`;
+
+                // SLIDE 8: CLOSING SOFT-SELL
+                default:
+                    return `
+                    <div class="relative w-full h-full ${decorClass} overflow-hidden flex flex-col justify-between p-4 text-white text-center bg-grid-light" style="background:${t.gradient};">
+                        ${safeHTML}
+                        <div class="scrap-decor absolute top-16 right-6 text-xl" style="color:${t.gold};">✨</div>
+                        <div class="scrap-decor absolute bottom-28 left-6 text-xl" style="color:${t.gold};">🤍</div>
+
+                        <div class="relative z-20 flex items-center justify-between">
+                            <span class="text-[9px] font-bold bg-black/35 px-2.5 py-0.5 rounded-full">${g.handle}</span>
+                            ${counterPill}
+                        </div>
+
+                        <div class="relative z-20 space-y-1">
+                            <h3 class="font-editorial italic font-extrabold text-2xl leading-snug drop-shadow" style="color:${t.gold};">
+                                "${s.title}"
+                            </h3>
+                            <p class="font-hand text-xl text-white/95">${s.subtitle}</p>
+                        </div>
+
+                        <div class="relative z-20 flex justify-center gap-2 my-1">
+                            <div class="polaroid-mini w-[46%] -rotate-6">
+                                <div class="scrap-decor washi-tape -top-2 left-4 rotate-6"></div>
+                                <div class="h-28 overflow-hidden">${photoHTML(s.photos[0], s.photoLabels[0])}</div>
+                            </div>
+                            <div class="polaroid-mini w-[46%] rotate-6 mt-3">
+                                <div class="scrap-decor red-pin -top-1.5 right-4"></div>
+                                <div class="h-28 overflow-hidden">${photoHTML(s.photos[1], s.photoLabels[1])}</div>
+                            </div>
+                        </div>
+
+                        <div class="relative z-20 space-y-2">
+                            <p class="text-[10px] leading-relaxed text-white/95 bg-black/25 rounded-xl px-3 py-2 backdrop-blur-sm">
+                                ${s.body}
+                            </p>
+                            <div class="inline-block px-3.5 py-1 rounded-full text-[9px] font-extrabold uppercase tracking-wider shadow" style="background:${t.gold}; color:${t.dark};">
+                                — ${g.name} —
+                            </div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function renderSelectorButtons() {
+            const el = document.getElementById('slideSelectorButtons');
+            const t = THEMES[currentTheme];
+            el.innerHTML = slideData.map((s, i) => `
+                <button onclick="selectSlide(${i})"
+                    class="py-1.5 rounded-lg text-[11px] font-bold transition ${i === activeSlideIndex ? 'text-white shadow-sm' : 'bg-stone-100 text-stone-600 hover:bg-stone-200'}"
+                    style="${i === activeSlideIndex ? `background:${t.primary};` : ''}">
+                    ${s.id}
+                </button>
+            `).join('');
+        }
+
+        function renderStage() {
+            document.getElementById('activeCanvasWrapper').innerHTML = buildSlideHTML(activeSlideIndex, false);
+        }
+
+        function renderMiniStrip() {
+            const el = document.getElementById('miniStrip');
+            const t = THEMES[currentTheme];
+            el.innerHTML = slideData.map((s, i) => `
+                <button onclick="selectSlide(${i})" class="shrink-0 w-[96px] aspect-ig-34 rounded-xl overflow-hidden border-2 transition relative ${i === activeSlideIndex ? 'shadow-md scale-[1.03]' : 'border-stone-200 opacity-80 hover:opacity-100'}"
+                    style="${i === activeSlideIndex ? `border-color:${t.primary};` : ''}">
+                    <div class="w-[384px] h-[512px] origin-top-left pointer-events-none" style="transform: scale(0.25);">
+                        ${buildSlideHTML(i, true)}
+                    </div>
+                    <span class="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${s.id}. ${s.label}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderGrid() {
+            const g = getGlobal();
+            const t = THEMES[currentTheme];
+            document.getElementById('gridHandle').textContent = g.handle;
+            document.getElementById('gridName').textContent = g.name;
+            document.getElementById('gridDeadline').textContent = g.deadline;
+            document.getElementById('gridLink').textContent = g.link;
+
+            const items = [
+                { tag: 'POST 9', title: 'H-3 Tutup!', sub: 'Countdown Oprec', bg: t.gradient, white: true },
+                { tag: 'POST 8', title: 'Alur & Timeline', sub: 'Info Pendaftaran', bg: '#FFFFFF', white: false },
+                { tag: 'POST 7', title: 'DIKSARKOP', sub: 'Throwback Moment', bg: t.softBg, white: false },
+                { tag: 'POST 6', title: 'Unit Usaha', sub: 'Kopmart BB & Web', bg: t.softBg, white: false },
+                { tag: 'POST 5 (PIN)', title: '3 Years! Not 3 Days', sub: 'KOPMA Journey 8 Slide', bg: t.gradient, white: true, pin: true },
+                { tag: 'POST 4', title: 'Before – After', sub: 'Testimoni Pengurus', bg: '#FFFFFF', white: false },
+                { tag: 'POST 3', title: 'Day in the Life', sub: 'Photodump Sekre', bg: '#FFFFFF', white: false },
+                { tag: 'POST 2', title: 'FAQ Singkat', sub: 'Bagi Waktu Kuliah?', bg: t.softBg, white: false },
+                { tag: 'POST 1', title: 'Coming Soon', sub: 'Teaser Bab Baru', bg: t.gradient, white: true }
+            ];
+
+            document.getElementById('igGridContainer').innerHTML = items.map(item => `
+                <div class="aspect-ig-34 p-3 sm:p-4 flex flex-col justify-between ${item.white ? 'text-white' : 'text-stone-900'} ${item.pin ? 'ring-2 ring-inset ring-amber-400' : ''}" style="background:${item.bg};">
+                    <span class="text-[9px] font-bold opacity-75">${item.tag}</span>
+                    <div>
+                        <p class="font-editorial italic font-bold text-xs sm:text-base leading-tight">${item.title}</p>
+                        <p class="text-[9px] sm:text-xs opacity-80 mt-0.5">${item.sub}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCaption() {
+            const g = getGlobal();
+            document.getElementById('captionOutput').value =
+`[3 Years, Countless Memories, and One Home Called ${g.name} ⛵🤍]
+
+Awalnya cuma ikut-ikutan, niatnya pengen cari pengalaman biar nggak cuma kuliah–pulang. Eh, nggak terasa sudah 3 tahun berlalu dan malah ketemu orang-orang yang bikin proses belajar jadi nggak terasa berat.
+
+Dari yang awalnya takut nggak bisa bagi waktu, sekarang malah kangen momen titip seblak sebelum rapat, sambat bareng di grup WA, sampai lihat program yang dulu cuma rencana di kertas akhirnya benar-benar terwujud.
+
+Now it’s time to hand over the helm.
+Pelabuhan berikutnya sudah terbuka untuk kamu yang mau mulai bab pertamamu di sini ✨
+
+Kalau kamu penasaran bagaimana rasanya berlayar bareng kami, tautan untuk ikut perjalanan periode ini sudah kami titipkan di bio ${g.handle} (${g.link}) sampai ${g.deadline}.
+
+See you at the next port! 🌊`;
+        }
+
+        function renderAll() {
+            renderSelectorButtons();
+            renderStage();
+            renderMiniStrip();
+            renderGrid();
+            renderCaption();
+        }
+
+        // Download slide aktif ke PNG HD menggunakan html2canvas
+        async function downloadActiveSlidePNG() {
+            const btn = document.getElementById('btnDownload');
+            const oldText = btn.innerHTML;
+            btn.innerHTML = '⏳ Merender HD...';
+            btn.disabled = true;
+
+            const target = document.getElementById('activeCanvasWrapper');
+            const wasSafe = showSafeZone;
+            if (wasSafe) { showSafeZone = false; renderStage(); }
+
+            try {
+                const canvas = await html2canvas(target, { scale: 3, useCORS: true, backgroundColor: null });
+                const link = document.createElement('a');
+                link.download = `KOPMA-UPNYK-Journey-Slide-${slideData[activeSlideIndex].id}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast(`Slide ${slideData[activeSlideIndex].id} berhasil diunduh (PNG HD)!`);
+            } catch (err) {
+                showToast('Gagal mengunduh PNG. Coba screenshot manual ya.');
+            } finally {
+                if (wasSafe) { showSafeZone = true; renderStage(); }
+                btn.innerHTML = oldText;
+                btn.disabled = false;
+            }
+        }
+
+        function copyTextFallback(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg);
+            } catch (e) {
+                showToast('Gagal menyalin, silakan salin manual.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyCaption() { copyTextFallback(document.getElementById('captionOutput').value, 'Caption berhasil disalin!'); }
+        function copyHashtags() { copyTextFallback(document.getElementById('hashtagOutput').innerText.trim(), 'Tagar berhasil disalin!'); }
+
+        function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
+        function closeHelpModal() { document.getElementById('helpModal').classList.add('hidden'); }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0', 'translate-y-3');
+            setTimeout(() => el.classList.add('opacity-0', 'translate-y-3'), 2400);
+        }
+
+        // Inisialisasi awal
+        syncEditorInputs();
+        renderAll();
+    </script>
+</body>
+</html>
